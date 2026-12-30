@@ -276,7 +276,7 @@ function Dashboard({ data, refresh }) {
         <div><div className="display text-5xl text-warn leading-none">{totals.owned}/{totals.count}</div><div className="text-[11px] text-muted uppercase tracking-widest mt-1">boxes rooted</div></div>
         <div className="flex-1 min-w-[260px]">
           <div className="text-neon glow text-sm tracking-[0.15em] overflow-hidden whitespace-nowrap">[{bar}]</div>
-          <div className="text-xs text-muted mt-2">lab subnet <span className="text-cyan">{data?.subnet || "10.13.37.0/24"}</span> <span className="text-edge">::</span> attack from your kali box</div>
+          <div className="text-xs text-muted mt-2">target host <span className="text-cyan">{HOST}</span> <span className="text-edge">::</span> attack each box on the port shown on its card</div>
         </div>
       </div>
       {groups.map((g) => (
@@ -527,7 +527,7 @@ function Panel({ user, onLogout }) {
         {tab === "setup" && <Setup />}
       </main>
       <footer className="max-w-[1500px] mx-auto px-4 py-6 text-[11px] text-muted uppercase tracking-wider border-t border-edge mt-6">
-        <span className="text-warn">!</span> authorized self-practice only <span className="text-edge">::</span> attack only boxes in <span className="text-cyan">{data?.subnet || "the lab subnet"}</span>
+        <span className="text-warn">!</span> authorized self-practice only <span className="text-edge">::</span> attack only the boxes in this lab
       </footer>
     </div>
   );
