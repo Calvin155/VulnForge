@@ -20,6 +20,10 @@ const STATE_FILE = join(DATA_DIR, "state.json");
 const USERS_FILE = join(DATA_DIR, "users.json");
 const SECRET_FILE = join(DATA_DIR, "session.key");
 const PORT = Number(process.env.VF_PORT || 7878);
+// Interface the box ports are published on. Default 0.0.0.0 (all interfaces).
+// Set to the Pi's LAN IP (e.g. 192.168.8.70) to keep the vulnerable boxes off
+// other interfaces such as tailscale0.
+const PUBLISH_IP = process.env.VF_PUBLISH_IP || "0.0.0.0";
 const SESSION_TTL_MS = 7 * 24 * 60 * 60 * 1000; // 7 days
 
 const registry = JSON.parse(readFileSync(join(__dirname, "boxes.json"), "utf8"));
@@ -164,7 +168,7 @@ async function spawn(id) {
   // from other machines on the LAN at <panel-host>:<hostPort>. The container still
   // gets its internal lab-bridge IP for box-to-box traffic.
   const publish = [];
-  for (const s of box.services) if (s.hostPort) publish.push("-p", `0.0.0.0:${s.hostPort}:${s.port}`);
+  for (const s of box.services) if (s.hostPort) publish.push("-p", `${PUBLISH_IP}:${s.hostPort}:${s.port}`);
   const run = await docker(["run", "-d", "--name", containerName(id),
     "--hostname", id, "--network", registry.network, "--ip", box.ip,
     "--cap-add", "NET_ADMIN", "--label", "vulnforge=1", ...publish, box.image]);
@@ -355,5 +359,6 @@ if (Object.keys(users).length === 0 && process.env.VF_ADMIN_USER && process.env.
 }
 server.listen(PORT, "0.0.0.0", () => {
   console.log(`Vulnforge server on http://localhost:${PORT}  (lab subnet ${registry.subnet})`);
+  console.log(`Boxes published on ${PUBLISH_IP === "0.0.0.0" ? "all interfaces (0.0.0.0)" : PUBLISH_IP}.`);
   if (Object.keys(users).length === 0) console.log("No users yet — open the panel to create the first account.");
 });

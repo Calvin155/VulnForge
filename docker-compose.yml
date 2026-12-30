@@ -20,6 +20,10 @@ services:
       - ./content:/app/content:ro
     environment:
       - VF_PORT=7878
+      # Interface the vulnerable boxes are published on. Default 0.0.0.0 (all
+      # interfaces). Set to the host's LAN IP (e.g. 192.168.8.70) to keep the
+      # boxes reachable on your LAN but NOT over tailscale0 or other interfaces.
+      - VF_PUBLISH_IP=${VF_PUBLISH_IP:-0.0.0.0}
       # First-run admin (optional). If set and no users exist yet, this account
       # is created on boot. Otherwise create the first user in the browser.
       - VF_ADMIN_USER=${VF_ADMIN_USER:-}
