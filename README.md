@@ -128,7 +128,7 @@ boxes/        one folder per box (Dockerfile + vulnerable app)
 server/       dependency-free Node orchestration server + boxes.json registry
 web/          React + Vite + Tailwind control panel (build output in web/dist)
 content/      learning-path.json, lessons/*.md, boxes/*.json (hints, toolkits, walkthroughs)
-scripts/      build.sh, ctl.sh (start/stop), kali-prep.sh, gen_content.py
+scripts/      setup.sh (host prereqs), build.sh, ctl.sh (start/stop), kali-prep.sh, adduser.mjs, gen_content.py
 data/         your progress, notes and server log (created at runtime; gitignored)
 ```
 
@@ -141,4 +141,4 @@ data/         your progress, notes and server log (created at runtime; gitignore
 
 ## License
 
-Add a license of your choice (e.g. MIT) before publishing if you want others to reuse it.
+Released under the [MIT License](LICENSE) — free to use, modify and share, with no warranty.
