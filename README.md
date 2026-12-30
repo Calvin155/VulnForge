@@ -25,12 +25,15 @@ so Kali reaches the box IPs with no routing setup. It also runs on a single Linu
 
 ## First-time setup
 
-On the machine that runs the lab, let the setup script install anything missing
-(Docker, Docker Compose, git, curl — works on Debian/Ubuntu/Raspberry Pi OS):
+On the machine that runs the lab, one script does everything — installs prerequisites
+(Docker, Docker Compose, git, curl), builds the six box images + lab network, and starts the
+control panel. It checks each step and skips whatever is already done, so it's safe to re-run:
 ```bash
-bash scripts/setup.sh            # check + install prerequisites
-bash scripts/setup.sh --build    # ...and build the boxes + start the panel
+bash scripts/setup.sh            # full setup (install + build + start)
+bash scripts/setup.sh --rebuild  # force-rebuild the box images and the panel
 ```
+Works on Debian / Ubuntu / Raspberry Pi OS. If it just installed Docker, it may ask you to
+`newgrp docker` (or re-login) once, then re-run.
 
 Or do it by hand. In the distro that runs Docker (e.g. **Ubuntu** on WSL), from the repo root:
 ```bash
@@ -65,11 +68,20 @@ plaintext) under `data/users.json`; sessions are a signed, HttpOnly cookie.
    - Windows: `./start-vulnforge.ps1` (auto-detects its own path)
    - or from the Docker distro: `bash scripts/ctl.sh start`, then open <http://localhost:7878>
    - or run the panel itself in Docker — see **Deploying on a home server** below.
-2. On the **Dashboard**, **Spawn** a box and copy its IP (e.g. `10.13.37.11`).
-3. From **Kali**, attack it: `nmap -sT -sVC -p- 10.13.37.11`. (Use `-sT` — see the Field Manual.)
+2. On the **Dashboard**, **Spawn** a box. The card shows the **target host** and the **port**
+   each service landed on (ssh on `221x`, web on `801x`).
+3. From **Kali**, attack the lab host on those ports. The card's **copy nmap** button fills in
+   the exact ports, and the **Toolkit** auto-fills every command (e.g. `ssh -p 2211 mira@<host>`,
+   `http://<host>:8011/`). On the same machine the host is `localhost`; on a home-server
+   deployment it's the server's LAN IP (e.g. `192.168.8.70`) — whatever address you opened the
+   panel on.
 4. Capture `user.txt` and `root.txt`, paste them into the box card for points.
-5. Prefer your desktop browser? Each running box also exposes its website at `localhost:801x`
-   via the **open web ↗** link on its card.
+5. Each running box's website is one click away via the **open web ↗** link on its card.
+
+> **Networking note:** the boxes are published on the lab host's ports, so you attack
+> `host:port`, not the internal `10.13.37.x` bridge IPs (those are reachable only *on* the lab
+> host, for box-to-box traffic). If you'd rather give each box a real LAN IP (direct, all-ports
+> scanning), switch the spawn network to `macvlan` — ask and this can be wired up.
 
 Stop with `bash scripts/ctl.sh stop`.
 
@@ -81,10 +93,11 @@ socket.
 
 ```bash
 # on the Pi, from the repo root
-bash scripts/build.sh                 # build the base image, the six boxes, and the lab network
 cp .env.example .env                  # optional: set VF_ADMIN_USER/PASS and VF_SESSION_SECRET
-docker compose up -d --build          # build + start the panel on port 7878
+bash scripts/setup.sh                 # installs Docker, builds the boxes, starts the panel
 ```
+`setup.sh` is idempotent — re-run it any time; it rebuilds only what's missing. (The manual
+equivalent is `bash scripts/build.sh && docker compose up -d --build`.)
 
 Then open `http://<pi-ip>:7878` from any machine on your LAN and sign in (or create the first
 account). Your logins, progress and notes persist in `./data` on the Pi.

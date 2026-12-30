@@ -50,6 +50,23 @@ function Markdown({ text }) {
   return <div className="prose-md" dangerouslySetInnerHTML={{ __html: renderMarkdown(text || "") }} />;
 }
 
+// The address you reached the panel on is also the address the boxes are
+// published on (same host), so we can target it directly.
+const HOST = typeof window !== "undefined" ? window.location.hostname : "TARGET";
+
+// Rewrite a toolkit command (written against the box's own IP/ports) to the
+// published host and its remapped ports.
+function fillCmd(cmd, host, ports) {
+  if (!ports?.length) return cmd.replaceAll("TARGET", host);
+  const web = ports.find((p) => /^http/.test(p.name));
+  const ssh = ports.find((p) => p.name === "ssh");
+  let out = cmd;
+  for (const p of ports) out = out.replaceAll(`TARGET:${p.container}`, `${host}:${p.host}`);     // explicit ports
+  if (web) out = out.replace(/(https?:\/\/)TARGET(?!:)/g, `$1${host}:${web.host}`);              // implicit :80 web
+  if (ssh && /\bssh\b/.test(out) && !/\s-p\s/.test(out)) out = out.replace(/\bssh\s+/, `ssh -p ${ssh.host} `);
+  return out.replaceAll("TARGET", host);
+}
+
 function Collapse({ title, children, tone = "ghost", defaultOpen = false }) {
   const [open, setOpen] = useState(defaultOpen);
   const toneCls = tone === "warn" ? "text-warn" : tone === "danger" ? "text-danger" : "text-neon/90";
@@ -138,22 +155,27 @@ function BoxCard({ box, refresh }) {
         {running ? (
           <>
             <span className="text-muted">TARGET</span>
-            <button className="text-neon font-bold glow" title="copy IP" onClick={() => copy(box.status.ip, "ip")}>{box.status.ip}</button>
-            {hit === "ip" && <span className="text-[11px] text-warn animate-blink">copied</span>}
+            <button className="text-neon font-bold glow" title="copy host" onClick={() => copy(HOST, "host")}>{HOST}</button>
+            {hit === "host" && <span className="text-[11px] text-warn animate-blink">copied</span>}
             <span className="text-edge">│</span>
-            <span className="text-muted">{box.services.map((s) => `${s.port}/${s.name}`).join("  ")}</span>
+            <span className="text-muted">{(box.status.ports || []).map((s) => `${s.name}:${s.host}`).join("  ")}</span>
           </>
         ) : <span className="text-muted">● offline</span>}
       </div>
 
-      <div className="flex gap-2">
+      <div className="flex gap-2 flex-wrap">
         {!running
           ? <button className="btn btn-neon" disabled={busy} onClick={() => act("spawn")}>{busy ? "booting…" : "[ spawn ]"}</button>
           : <button className="btn btn-danger" disabled={busy} onClick={() => act("stop")}>{busy ? "…" : "[ stop ]"}</button>}
-        {running && <button className="btn btn-ghost" onClick={() => copy(`nmap -sT -sVC -p- ${box.status.ip}`, "nmap")}>{hit === "nmap" ? "✓ copied" : "copy nmap"}</button>}
-        {running && box.status.webUrl && (
-          <a className="btn btn-ghost" href={box.status.webUrl} target="_blank" rel="noreferrer"
-            title="Open this box's website in your browser (localhost proxy to the box)">open web ↗</a>
+        {running && (box.status.ports?.length > 0) && (
+          <button className="btn btn-ghost"
+            onClick={() => copy(`nmap -sT -sVC -p ${box.status.ports.map((p) => p.host).join(",")} ${HOST}`, "nmap")}>
+            {hit === "nmap" ? "✓ copied" : "copy nmap"}
+          </button>
+        )}
+        {running && box.status.webHostPort && (
+          <a className="btn btn-ghost" href={`http://${HOST}:${box.status.webHostPort}`} target="_blank" rel="noreferrer"
+            title="Open this box's website in your browser">open web ↗</a>
         )}
       </div>
 
@@ -174,11 +196,11 @@ function BoxCard({ box, refresh }) {
         {guide?.tools && (
           <Collapse title="② Toolkit — tools & how to use them">
             <p className="text-xs text-muted mb-2">{running
-              ? <>Commands are filled in with this box's IP <span className="text-neon">{box.status.ip}</span>. Run them from your Kali box.</>
-              : <>Spawn the box to auto-fill its IP. <span className="text-warn">TARGET</span> = the box IP.</>}</p>
+              ? <>Commands are filled in for <span className="text-neon">{HOST}</span> with this box's published ports. Run them from your Kali box.</>
+              : <>Spawn the box to auto-fill the target. <span className="text-warn">TARGET</span> = the panel's host, on the port shown per service.</>}</p>
             <div className="space-y-2.5">
               {guide.tools.map((t, i) => {
-                const cmd = running ? t.cmd.replaceAll("TARGET", box.status.ip) : t.cmd;
+                const cmd = running ? fillCmd(t.cmd, HOST, box.status.ports) : t.cmd;
                 return (
                   <div key={i}>
                     <div className="text-xs"><span className="text-neon font-bold">{t.name}</span> <span className="text-muted">— {t.use}</span></div>
@@ -438,7 +460,7 @@ function FieldManual({ subnet }) {
   const groups = CHEATS(subnet || "10.13.37.0/24");
   return (
     <div className="space-y-6">
-      <p className="text-sm text-muted">Replace <span className="text-neon">TARGET</span> with the box IP and <span className="text-neon">YOUR_KALI_IP</span> with your Kali address. Over WSL use <span className="text-neon">nmap -sT</span> (TCP connect) — a SYN scan mis-reports ports across the shared loopback.</p>
+      <p className="text-sm text-muted">Replace <span className="text-neon">TARGET</span> with the lab host — <span className="text-neon">{HOST}</span> — and use the <span className="text-neon">per-service port shown on each box card</span> (e.g. ssh is on 221x, web on 801x), since the boxes are published on the host's ports. Replace <span className="text-neon">YOUR_KALI_IP</span> with your attack machine's address. Over WSL use <span className="text-neon">nmap -sT</span>. The box card's <span className="text-neon">copy nmap</span> button fills in the exact ports for you.</p>
       {groups.map((g) => (
         <div key={g.group} className="card p-4">
           <h2 className="font-bold text-neon mb-2">{g.group}</h2>

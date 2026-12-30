@@ -141,12 +141,18 @@ async function status(id) {
   const r = await docker(["inspect", "-f", "{{.State.Running}}", containerName(id)]);
   const running = r.code === 0 && r.stdout.trim() === "true";
   const inst = state.instances[id];
-  const hasWeb = running && box.webHostPort && webService(box);
+  const web = webService(box);
+  // Every service is published on the host at its hostPort, so the box is
+  // reachable from other machines on the LAN at <panel-host>:<hostPort>.
+  const ports = box.services
+    .filter((s) => s.hostPort)
+    .map((s) => ({ name: s.name, container: s.port, host: s.hostPort }));
   return {
     running,
     startedAt: inst?.startedAt ?? null,
-    ip: box.ip,
-    webUrl: hasWeb ? `http://localhost:${box.webHostPort}` : null,
+    ip: box.ip, // internal lab-bridge IP (used between boxes; not reachable off-host)
+    ports,
+    webHostPort: running && web?.hostPort ? web.hostPort : null,
   };
 }
 
@@ -154,10 +160,11 @@ async function spawn(id) {
   const box = BOX[id];
   if (!box) throw new Error("unknown box");
   await docker(["rm", "-f", containerName(id)]);
-  // Publish the web port to the host loopback so it is viewable from the Windows browser.
-  // (Kali still attacks the container's real IP directly; this is a convenience only.)
-  const web = webService(box);
-  const publish = (box.webHostPort && web) ? ["-p", `127.0.0.1:${box.webHostPort}:${web.port}`] : [];
+  // Publish every service on the host (all interfaces) so the box can be attacked
+  // from other machines on the LAN at <panel-host>:<hostPort>. The container still
+  // gets its internal lab-bridge IP for box-to-box traffic.
+  const publish = [];
+  for (const s of box.services) if (s.hostPort) publish.push("-p", `0.0.0.0:${s.hostPort}:${s.port}`);
   const run = await docker(["run", "-d", "--name", containerName(id),
     "--hostname", id, "--network", registry.network, "--ip", box.ip,
     "--cap-add", "NET_ADMIN", "--label", "vulnforge=1", ...publish, box.image]);
@@ -332,6 +339,7 @@ const server = http.createServer(async (req, res) => {
     if (p.startsWith("/api/")) return sendJSON(res, 404, { error: "no such endpoint" });
     return serveStatic(req, res);
   } catch (e) {
+    console.error(`[500] ${req.method} ${p}:`, e.message || e);
     return sendJSON(res, 500, { error: String(e.message || e) });
   }
 });
