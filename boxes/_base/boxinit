@@ -1,0 +1,6 @@
+#!/bin/sh
+# Starts sshd, then hands over to the box's own /start.sh, which must stay in the foreground.
+ssh-keygen -A >/dev/null
+mkdir -p /run/sshd
+/usr/sbin/sshd
+exec /bin/sh /start.sh

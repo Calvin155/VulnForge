@@ -1,0 +1,12 @@
+node_modules/
+web/dist/
+data/
+
+# Environment files — never commit real secrets (any name, any folder).
+# The committed template is .env.example, which is re-included below.
+.env
+.env.*
+**/.env
+**/.env.*
+!.env.example
+!**/.env.example

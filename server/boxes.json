@@ -1,0 +1,67 @@
+{
+  "network": "vulnforge_lab",
+  "subnet": "10.13.37.0/24",
+  "flagPrefix": "VF",
+  "boxes": [
+    {
+      "id": "doorstop", "name": "Doorstop", "difficulty": "easy", "image": "vulnforge/doorstop",
+      "ip": "10.13.37.11", "webHostPort": 8011, "userPoints": 20, "rootPoints": 20,
+      "user": "mira", "userHome": "/home/mira",
+      "services": [{"port": 22, "name": "ssh"}, {"port": 80, "name": "http"}],
+      "tags": ["web", "info-disclosure", "ssh", "sudo", "gtfobins"],
+      "tagline": "A sleepy delivery site that forgot to lock a drawer.",
+      "summary": "Enumerate the web server, find a path that should not be public, and turn a leaked credential into a shell. A single misused sudo rule gets you the rest of the way.",
+      "firstStep": "Scan all ports, then look very closely at what the web server is willing to tell a polite crawler."
+    },
+    {
+      "id": "pingback", "name": "Pingback", "difficulty": "easy", "image": "vulnforge/pingback",
+      "ip": "10.13.37.12", "webHostPort": 8012, "userPoints": 20, "rootPoints": 20,
+      "user": "netops", "userHome": "/home/netops",
+      "services": [{"port": 22, "name": "ssh"}, {"port": 8080, "name": "http"}],
+      "tags": ["web", "command-injection", "rce", "suid", "privesc"],
+      "tagline": "A network diagnostics tool that trusts you a little too much.",
+      "summary": "A diagnostics form runs a command for you. Make it run your command instead, land a shell, then abuse a file that should never have been given extra powers.",
+      "firstStep": "Find the web service, try the form honestly once, then ask what shell metacharacters would do to it."
+    },
+    {
+      "id": "ledger", "name": "Ledger", "difficulty": "medium", "image": "vulnforge/ledger",
+      "ip": "10.13.37.13", "webHostPort": 8013, "userPoints": 30, "rootPoints": 30,
+      "user": "tomas", "userHome": "/home/tomas",
+      "services": [{"port": 22, "name": "ssh"}, {"port": 80, "name": "http"}],
+      "tags": ["web", "sqli", "password-cracking", "cron", "privesc"],
+      "tagline": "Invoice search that will answer questions you did not ask.",
+      "summary": "The search box talks straight to the database. Read something it should not expose, crack what you recover, reuse it, then notice a scheduled job you are allowed to edit.",
+      "firstStep": "Test the search field for a classic injection, then think about what other tables might live in that database."
+    },
+    {
+      "id": "parcel", "name": "Parcel", "difficulty": "medium", "image": "vulnforge/parcel",
+      "ip": "10.13.37.14", "webHostPort": 8014, "userPoints": 30, "rootPoints": 30,
+      "user": "dana", "userHome": "/home/dana",
+      "services": [{"port": 22, "name": "ssh"}, {"port": 80, "name": "http"}],
+      "tags": ["web", "file-upload", "webshell", "linux-capabilities", "privesc"],
+      "tagline": "Upload a proof-of-delivery photo. Or something that is not a photo.",
+      "summary": "The upload check is weaker than it looks. Get code to run, read a config the developer left behind, log in as them, then abuse a capability that quietly grants root.",
+      "firstStep": "Upload a real image first to learn the rules, then work out exactly which rule you can bend."
+    },
+    {
+      "id": "cipherline", "name": "Cipherline", "difficulty": "hard", "image": "vulnforge/cipherline",
+      "ip": "10.13.37.15", "webHostPort": 8015, "userPoints": 40, "rootPoints": 40,
+      "user": "render", "userHome": "/home/render",
+      "services": [{"port": 22, "name": "ssh"}, {"port": 8000, "name": "http-api"}],
+      "tags": ["api", "jwt", "ssti", "filter-bypass", "insecure-deserialization"],
+      "tagline": "A document API that signs its tokens with something you can guess.",
+      "summary": "Forge your way to an admin role, defeat a template filter that blocks the obvious words, and reach a local service that will run whatever object you send it.",
+      "firstStep": "Get a token, read it, and ask what it is signed with before you trust anything else about it."
+    },
+    {
+      "id": "vaultline", "name": "Vaultline", "difficulty": "hard", "image": "vulnforge/vaultline",
+      "ip": "10.13.37.16", "webHostPort": 8016, "userPoints": 40, "rootPoints": 40,
+      "user": "deploy", "userHome": "/home/deploy",
+      "services": [{"port": 22, "name": "ssh"}, {"port": 80, "name": "http"}],
+      "tags": ["ssrf", "key-cracking", "ssh", "path-hijack", "suid"],
+      "tagline": "A link preview that promises it will never touch the inside.",
+      "summary": "Convince the server to fetch something it believes is off-limits, recover a protected key, crack it, log in, then exploit a root program that trusts your PATH.",
+      "firstStep": "Feed the preview a harmless external URL, then ask how it decides an address is internal."
+    }
+  ]
+}

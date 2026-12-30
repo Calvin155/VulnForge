@@ -1,0 +1,1 @@
+exec apachectl -D FOREGROUND

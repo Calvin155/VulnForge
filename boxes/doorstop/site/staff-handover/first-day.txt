@@ -1,0 +1,11 @@
+Hi Mira,
+
+Welcome to the team! Your server account is ready:
+
+  username: mira
+  password: Welcome-Doorstop-24
+
+Please change the password the first time you log in over SSH.
+You can use sudo for the nightly file clean-up, nothing else.
+
+- Ops

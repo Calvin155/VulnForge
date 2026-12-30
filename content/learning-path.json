@@ -1,0 +1,41 @@
+{
+  "intro": "A guided route from zero to rooting hard boxes. Work top to bottom: read the lesson, then open the matching box on the Dashboard and try it. Lessons teach the concept and the method; the box lets you prove it.",
+  "modules": [
+    { "id": "m0", "title": "0 · How to think like an attacker", "summary": "The workflow every box follows.",
+      "lessons": [
+        { "id": "l-method", "title": "The engagement loop", "file": "methodology.md" },
+        { "id": "l-recon", "title": "Recon & enumeration", "file": "recon.md" }
+      ] },
+    { "id": "m1", "title": "1 · First blood", "summary": "Information disclosure and command injection.",
+      "lessons": [
+        { "id": "l-how", "title": "How this lab works", "file": "how-it-works.md" },
+        { "id": "l-doorstop", "title": "Box: Doorstop", "file": "box-doorstop.md", "box": "doorstop" },
+        { "id": "l-cmdi", "title": "Command injection", "file": "command-injection.md" },
+        { "id": "l-pingback", "title": "Box: Pingback", "file": "box-pingback.md", "box": "pingback" }
+      ] },
+    { "id": "m2", "title": "2 · Databases & uploads", "summary": "SQL injection, cracking, and file-upload abuse.",
+      "lessons": [
+        { "id": "l-sqli", "title": "SQL injection", "file": "sql-injection.md" },
+        { "id": "l-crack", "title": "Password & hash cracking", "file": "password-cracking.md" },
+        { "id": "l-ledger", "title": "Box: Ledger", "file": "box-ledger.md", "box": "ledger" },
+        { "id": "l-upload", "title": "File-upload attacks", "file": "file-upload.md" },
+        { "id": "l-parcel", "title": "Box: Parcel", "file": "box-parcel.md", "box": "parcel" }
+      ] },
+    { "id": "m3", "title": "3 · Linux privilege escalation", "summary": "Turning a user shell into root.",
+      "lessons": [
+        { "id": "l-privesc", "title": "The privesc checklist", "file": "linux-privesc.md" }
+      ] },
+    { "id": "m4", "title": "4 · API hacking (hard)", "summary": "JWT, template injection, and deserialization.",
+      "lessons": [
+        { "id": "l-jwt", "title": "JWT attacks", "file": "jwt.md" },
+        { "id": "l-ssti", "title": "Server-side template injection", "file": "ssti.md" },
+        { "id": "l-deser", "title": "Insecure deserialization", "file": "deserialization.md" },
+        { "id": "l-cipherline", "title": "Box: Cipherline", "file": "box-cipherline.md", "box": "cipherline" }
+      ] },
+    { "id": "m5", "title": "5 · Chaining it all (hard)", "summary": "SSRF to internal services, then a full chain to root.",
+      "lessons": [
+        { "id": "l-ssrf", "title": "SSRF", "file": "ssrf.md" },
+        { "id": "l-vaultline", "title": "Box: Vaultline", "file": "box-vaultline.md", "box": "vaultline" }
+      ] }
+  ]
+}
